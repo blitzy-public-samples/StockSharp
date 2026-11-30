@@ -1,0 +1,41 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <!--
+    Pins the floating $(EcngVer) = 1.0.* Ecng.* references to the release set published on
+    nuget.org on 2026-07-16, the newest one this tree compiles against. Later Ecng releases
+    changed the SettingsStorage persistence API (IPersistable obsoleted, Load/Save overrides
+    removed), so 1.0.* no longer builds Messages/MessageAdapter.cs (CS0115).
+    Imported automatically by MSBuild after each project's own items, so these Update items
+    override the version of a package only where a project already references it.
+  -->
+  <ItemGroup>
+    <PackageReference Update="Ecng.Compilation" Version="1.0.319" />
+    <PackageReference Update="Ecng.Compilation.All" Version="1.0.70" />
+    <PackageReference Update="Ecng.Compilation.Roslyn" Version="1.0.317" />
+    <PackageReference Update="Ecng.ComponentModel" Version="1.0.454" />
+    <PackageReference Update="Ecng.Configuration" Version="1.0.267" />
+    <PackageReference Update="Ecng.Data" Version="1.0.461" />
+    <PackageReference Update="Ecng.Data.Ado" Version="1.0.73" />
+    <PackageReference Update="Ecng.Data.SqlServer" Version="1.0.42" />
+    <PackageReference Update="Ecng.Drawing" Version="1.0.180" />
+    <PackageReference Update="Ecng.Excel" Version="1.0.24" />
+    <PackageReference Update="Ecng.Excel.OpenXml" Version="1.0.27" />
+    <PackageReference Update="Ecng.GeneticSharp" Version="1.0.3" />
+    <PackageReference Update="Ecng.IO.Compression" Version="1.0.40" />
+    <PackageReference Update="Ecng.Interop" Version="1.0.331" />
+    <PackageReference Update="Ecng.Linq" Version="1.0.177" />
+    <PackageReference Update="Ecng.Logging" Version="1.0.181" />
+    <PackageReference Update="Ecng.Net" Version="1.0.527" />
+    <PackageReference Update="Ecng.StringSearch" Version="1.0.255" />
+    <PackageReference Update="Ecng.UnitTesting" Version="1.0.287" />
+  </ItemGroup>
+
+  <!--
+    Ecng.UnitTesting 1.0.287 depends on MSTest.TestFramework 4.3.2 and ships
+    MSTest.TestFramework.Extensions.dll 4.3.2; the floating $(MsTestVer) = 4.* would pull a
+    later MSTest and leave the test project with conflicting MSTest assemblies (MSB3277).
+  -->
+  <ItemGroup Condition="'$(TargetFramework)' == '$(NetTfm)'">
+    <PackageReference Update="MSTest.TestAdapter" Version="4.3.2" />
+    <PackageReference Update="MSTest.TestFramework" Version="4.3.2" />
+  </ItemGroup>
+</Project>
