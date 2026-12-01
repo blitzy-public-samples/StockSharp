@@ -483,12 +483,13 @@ export XDG_DOCUMENTS_DIR="$(mktemp -d)"
 
 **Earlier gate baseline.** An earlier whole-package gate run, recorded for the head code in the same verification environment before the recorded runs (code identical to `e2d5db53f`, `net10.0` in Release, .NET SDK 10.0.404 on Linux), used the full-suite command in the table, with the hang exclusion, `--blame-hang-timeout 300s` and `--collect "Code Coverage;Format=cobertura"`. It reported 4,542 total: **4,529 passed, 11 skipped (the `ExportTests` SQL Server cases), 2 failed**: `ConnectorRoutingTests.EdgeCase_NoSecurityMapping_FallbackToAll` and `CompilationTests.PythonAnalyticsScripts`. Its result files were not kept, so these figures are cited as reported, not re-verified, and are kept separate from the recorded runs. Both of its failures are among the four failures of the recorded head run. `StrategyDecomposedEquivalenceTests.Parity_IsFormed_NativeTransitionAndCanTradeGate` and `MessageChannelTests.InMemoryChannel_MessageByLocalTimeQueue_OutOfOrderTimes_SortsCorrectly`, which failed in the recorded head run, are not among its failures, so they passed in it. That is consistent with the intermittent behavior [§11](#11-known-pre-existing-issues) describes.
 
-**Base comparison.** The base was extracted beside the checkout with the head's build pin added, so that both revisions resolve the same package versions, and the same build and full-suite commands were run from that directory:
+**Base comparison.** The base `172b82f01` was extracted as a plain tree (no `.git`) into a fresh directory, with the head's build pin (`Directory.Build.targets` from `e2d5db53f`) added so that both revisions resolve the same package versions, and the same build and full-suite commands were run from that directory. To repeat it, paste the block below into the shell from the repository root, where `git archive` reads the whole tree. It creates a new temporary directory with `mktemp -d` on every run, so it never writes into an existing directory, and it stops with a non-zero exit status if creating the directory, archiving, extracting or writing the pin fails. When it succeeds, the shell is in the extracted base. Run the Build and Full suite commands from the head table there, in the same shell so that the Documents override from the Linux setup still applies, then return with `cd -`. Afterwards, `rm -rf -- "${base_dir:?}"` deletes the directory.
 
 ```bash
-mkdir ../stocksharp-base
-git archive 172b82f01 | tar -x -C ../stocksharp-base
-git show e2d5db53f:Directory.Build.targets > ../stocksharp-base/Directory.Build.targets
+base_dir="$(mktemp -d)" &&
+  (set -o pipefail; git archive 172b82f01 | tar -x -C "$base_dir") &&
+  git show e2d5db53f:Directory.Build.targets > "$base_dir/Directory.Build.targets" &&
+  cd "$base_dir"
 ```
 
 | Step | Observed at the base (`172b82f01` with the pin) |
